@@ -10,6 +10,7 @@
   "dependencies": {
     "chokidar": "^4.0.3",
     "express": "^4.21.2",
+    "marked": "^17.0.2",
     "ws": "^8.18.0"
   }
 }
