@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=400">
+  <title>Agent Teams Monitor</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="header">
+    <span class="header-title">Agent Teams Monitor</span>
+    <div class="header-actions">
+      <span id="connection-status" class="status-dot" title="Disconnected"></span>
+      <button id="settings-btn" class="settings-btn" title="Settings">&#9881;</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button id="tab-active" class="tab active">Active</button>
+    <button id="tab-history" class="tab">History</button>
+  </div>
+  <div id="teams-container"></div>
+  <div id="settings-modal" class="settings-overlay">
+    <div class="settings-modal">
+      <h3>Settings</h3>
+      <label>Server URL</label>
+      <input id="server-url-input" type="text" value="ws://localhost:3000" placeholder="ws://localhost:3000">
+      <div class="modal-actions">
+        <button id="close-settings-btn">Cancel</button>
+        <button id="save-settings-btn" class="primary">Save</button>
+      </div>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

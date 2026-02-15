@@ -1,0 +1,10 @@
+{
+  "id": "2",
+  "subject": "调研现代 Dashboard UI 方案",
+  "description": "调研类似的多 agent 管理界面（如线性、Notion、Trello 等），了解现代 Dashboard 的 UI 风格和组件，为 Monitor 改进提供参考",
+  "activeForm": "调研 UI 方案",
+  "owner": "worker-2",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}

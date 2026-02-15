@@ -1,0 +1,15 @@
+[
+  {
+    "from": "team-lead",
+    "text": "You are worker-3 on team \"monitor-upgrade\". Your job: Execute Task #3 - 改进 Monitor 前端界面\n\nIMPORTANT: First claim your task by updating task #3 status to in_progress with owner 'worker-3'.\n\n## 任务背景\n\n当前 Monitor 前端在 `/mnt/f/claude/agent-teams-monitor/public/index.html`，是一个简单的深色主题卡片式布局。\n\n## 任务目标\n\n基于用户期望（类似图片中的列表式展示）和调研结果，改进前端界面：\n\n1. **现代化 UI 设计**：\n   - 深色主题优化\n   - 更清晰的视觉层次\n   - 更好的响应式布局\n\n2. **新增功能**：\n   - 显示历史团队（等 worker-1 完成备份功能后）\n   - 团队列表/详情视图切换\n   - 任务状态可视化（pending/in_progress/completed）\n\n3. **技术栈**：\n   - 继续使用纯 HTML/CSS/JS\n   - 可以引入轻量级库如 Vue CDN 或 Alpine.js\n\n注意：先阅读现有的 index.html 了解当前实现，然后进行改进。\n\n请完成改进，发送消息报告给 team-lead。",
+    "timestamp": "2026-02-15T06:25:22.924Z",
+    "read": true
+  },
+  {
+    "from": "worker-3",
+    "text": "{\"type\":\"task_assignment\",\"taskId\":\"3\",\"subject\":\"改进 Monitor 前端界面\",\"description\":\"根据调研结果，改进 Monitor 的前端界面。参考图片显示的是一个类似 List 视图的界面，每行显示一个任务/团队信息，包含时间、状态等\",\"assignedBy\":\"worker-3\",\"timestamp\":\"2026-02-15T06:25:31.531Z\"}",
+    "timestamp": "2026-02-15T06:25:31.531Z",
+    "color": "yellow",
+    "read": true
+  }
+]

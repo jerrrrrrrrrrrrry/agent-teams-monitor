@@ -1,0 +1,64 @@
+{
+  "name": "monitor-upgrade",
+  "description": "Monitor 改进：历史备份 + UI 升级",
+  "createdAt": 1771136645443,
+  "leadAgentId": "team-lead@monitor-upgrade",
+  "leadSessionId": "3055cd7c-4a0e-41c7-80f0-16df1cdb6c84",
+  "members": [
+    {
+      "agentId": "team-lead@monitor-upgrade",
+      "name": "team-lead",
+      "agentType": "general-purpose",
+      "model": "MiniMax-M2.5",
+      "joinedAt": 1771136645443,
+      "tmuxPaneId": "",
+      "cwd": "/mnt/f/claude/hotpulse",
+      "subscriptions": []
+    },
+    {
+      "agentId": "worker-1@monitor-upgrade",
+      "name": "worker-1",
+      "agentType": "general-purpose",
+      "model": "sonnet",
+      "prompt": "You are worker-1 on team \"monitor-upgrade\". Your job: Execute Task #1 - 实现历史 team 备份功能\n\nIMPORTANT: First claim your task by updating task #1 status to in_progress with owner 'worker-1'.\n\n## 任务背景\n\n当前 Monitor 服务路径：`/mnt/f/claude/agent-teams-monitor/`\n\n当前架构：\n- server.js 实时监控 ~/.claude/teams/ 和 ~/.claude/tasks/\n- 通过 WebSocket 推送实时更新\n\n## 任务目标\n\n设计并实现历史 team 备份功能：\n\n1. **备份存储位置**：\n   - 在 Monitor 项目目录下创建 `history/` 目录存储历史团队\n   - 每个历史团队一个子目录：`history/{team-name}-{timestamp}/`\n   \n2. **备份内容**：\n   - 团队 config.json\n   - 所有任务文件 (tasks/)\n   - 所有消息 (inboxes/)\n   - 备份时间戳\n\n3. **备份触发方式**（选择一种实现）：\n   - 方案A：Monitor 提供 API 接口，手动触发备份\n   - 方案B：Monitor 监听 teams 目录变化，自动检测团队删除并备份\n   - 方案C：在 Monitor 的 API 中返回历史团队列表\n\n4. **API 扩展**：\n   - GET /api/history - 返回历史团队列表\n   - GET /api/history/:teamName - 获取某个历史团队的详细信息\n   - POST /api/backup/:teamName - 手动触发备份\n\n请实现这个功能，完成后发送消息报告给 team-lead。",
+      "color": "blue",
+      "planModeRequired": false,
+      "joinedAt": 1771136679168,
+      "tmuxPaneId": "%17",
+      "cwd": "/mnt/f/claude/hotpulse",
+      "subscriptions": [],
+      "backendType": "tmux",
+      "isActive": true
+    },
+    {
+      "agentId": "worker-2@monitor-upgrade",
+      "name": "worker-2",
+      "agentType": "Explore",
+      "model": "sonnet",
+      "prompt": "You are worker-2 on team \"monitor-upgrade\". Your job: Execute Task #2 - 调研现代 Dashboard UI 方案\n\nIMPORTANT: First claim your task by updating task #2 status to in_progress with owner 'worker-2'.\n\n## 任务背景\n\n用户希望改进 Monitor 的 UI，当前是简单的卡片式布局，用户提供了图片参考（但图片无法正常显示）。\n\n## 任务目标\n\n1. 搜索类似的多 agent 管理界面案例：\n   - 搜索 \"Linear dashboard UI\"\n   - 搜索 \"Notion task management UI\"\n   - 搜索 \"Trello kanban UI\"\n   - 搜索 \"Claude Code extensions UI\"\n\n2. 调研以下 UI 模式：\n   - 列表视图 vs 看板视图\n   - 时间线/日志展示\n   - 状态指示器（进行中、已完成、阻塞）\n   - 成员头像/状态\n   - 实时更新动画\n\n3. 总结建议的 UI 改进方向：\n   - 推荐的配色方案\n   - 推荐的布局方式\n   - 推荐的组件\n\n请完成调研，发送消息报告给 team-lead。",
+      "color": "green",
+      "planModeRequired": false,
+      "joinedAt": 1771136689068,
+      "tmuxPaneId": "%18",
+      "cwd": "/mnt/f/claude/hotpulse",
+      "subscriptions": [],
+      "backendType": "tmux",
+      "isActive": false
+    },
+    {
+      "agentId": "worker-3@monitor-upgrade",
+      "name": "worker-3",
+      "agentType": "general-purpose",
+      "model": "sonnet",
+      "prompt": "You are worker-3 on team \"monitor-upgrade\". Your job: Execute Task #3 - 改进 Monitor 前端界面\n\nIMPORTANT: First claim your task by updating task #3 status to in_progress with owner 'worker-3'.\n\n## 任务背景\n\n当前 Monitor 前端在 `/mnt/f/claude/agent-teams-monitor/public/index.html`，是一个简单的深色主题卡片式布局。\n\n## 任务目标\n\n基于用户期望（类似图片中的列表式展示）和调研结果，改进前端界面：\n\n1. **现代化 UI 设计**：\n   - 深色主题优化\n   - 更清晰的视觉层次\n   - 更好的响应式布局\n\n2. **新增功能**：\n   - 显示历史团队（等 worker-1 完成备份功能后）\n   - 团队列表/详情视图切换\n   - 任务状态可视化（pending/in_progress/completed）\n\n3. **技术栈**：\n   - 继续使用纯 HTML/CSS/JS\n   - 可以引入轻量级库如 Vue CDN 或 Alpine.js\n\n注意：先阅读现有的 index.html 了解当前实现，然后进行改进。\n\n请完成改进，发送消息报告给 team-lead。",
+      "color": "yellow",
+      "planModeRequired": false,
+      "joinedAt": 1771136722924,
+      "tmuxPaneId": "%19",
+      "cwd": "/mnt/f/claude/hotpulse",
+      "subscriptions": [],
+      "backendType": "tmux",
+      "isActive": false
+    }
+  ]
+}

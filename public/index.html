@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Teams Monitor</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-primary: #0f0f1a;
+  --bg-secondary: #1a1a2e;
+  --bg-card: #16213e;
+  --bg-hover: #1f2b4a;
+  --border: #2a3f5f;
+  --text-primary: #e4e4e7;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --accent-blue: #3b82f6;
+  --accent-green: #10b981;
+  --accent-yellow: #f59e0b;
+  --accent-red: #ef4444;
+  --accent-purple: #8b5cf6;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.header h1 {
+  font-size: 20px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-red);
+  transition: all 0.3s;
+}
+
+.status-dot.connected {
+  background: var(--accent-green);
+  box-shadow: 0 0 8px var(--accent-green);
+}
+
+.main-layout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-secondary);
+}
+
+.column-left {
+  width: 220px;
+  border-right: 1px solid var(--border);
+}
+
+.column-middle {
+  width: 200px;
+  border-right: 1px solid var(--border);
+}
+
+.column-right {
+  flex: 1;
+}
+
+.column-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  flex-shrink: 0;
+}
+
+.column-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.section-header {
+  padding: 12px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: var(--bg-primary);
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.section-header:hover {
+  background: var(--bg-hover);
+}
+
+.section-header .arrow {
+  transition: transform 0.2s;
+}
+
+.section-header.collapsed .arrow {
+  transform: rotate(-90deg);
+}
+
+.team-item, .member-item {
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+  border-left: 3px solid transparent;
+}
+
+.team-item:hover, .member-item:hover {
+  background: var(--bg-hover);
+}
+
+.team-item.selected, .member-item.selected {
+  background: var(--bg-card);
+  border-left-color: var(--accent-blue);
+}
+
+.team-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.team-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.team-dot.active {
+  background: var(--accent-green);
+  box-shadow: 0 0 6px var(--accent-green);
+}
+
+.team-dot.archived {
+  background: var(--text-muted);
+}
+
+.team-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.team-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.team-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+  background: var(--bg-hover);
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.member-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.member-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.member-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+}
+
+.member-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.member-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.member-role {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.member-preview {
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-left: 36px;
+}
+
+.detail-section {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task-item {
+  padding: 10px 12px;
+  background: var(--bg-card);
+  border-radius: 6px;
+  border-left: 3px solid var(--border);
+  transition: all 0.2s;
+}
+
+.task-item:hover {
+  background: var(--bg-hover);
+}
+
+.task-item.pending { border-left-color: var(--text-muted); }
+.task-item.in_progress { border-left-color: var(--accent-blue); }
+.task-item.completed { border-left-color: var(--accent-green); }
+
+.task-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.task-status-icon {
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.task-status-icon.pending { color: var(--text-muted); }
+.task-status-icon.in_progress {
+  color: var(--accent-blue);
+  animation: pulse 2s infinite;
+}
+.task-status-icon.completed { color: var(--accent-green); }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.task-subject {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  flex: 1;
+}
+
+.task-owner {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+.message-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.message-item {
+  padding: 10px 12px;
+  background: var(--bg-card);
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+
+.message-item:hover {
+  background: var(--bg-hover);
+}
+
+.message-item.idle {
+  padding: 6px 12px;
+  background: transparent;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 11px;
+  text-align: center;
+}
+
+.message-item.system {
+  background: rgba(139, 92, 246, 0.1);
+  border-left: 2px solid var(--accent-purple);
+}
+
+.message-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+.message-sender {
+  font-weight: 600;
+  color: var(--accent-blue);
+}
+
+.message-recipient {
+  font-weight: 600;
+  color: var(--accent-purple);
+}
+
+.message-arrow {
+  color: var(--text-muted);
+}
+
+.message-time {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.message-content {
+  font-size: 13px;
+  color: var(--text-primary);
+  line-height: 1.5;
+  word-wrap: break-word;
+}
+
+.message-type {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  margin-left: 6px;
+}
+
+.empty-state {
+  padding: 60px 20px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+  opacity: 0.5;
+}
+
+.empty-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.color-0 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+.color-1 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+.color-2 { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+.color-3 { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+.color-4 { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+.color-5 { background: linear-gradient(135deg, #30cfd0 0%, #330867 100%); }
+.color-6 { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+.color-7 { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); }
+.color-8 { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); }
+.color-9 { background: linear-gradient(135deg, #ff6e7f 0%, #bfe9ff 100%); }
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--bg-hover);
+}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <div class="header">
+    <h1>Agent Teams Monitor</h1>
+    <div class="connection-status">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Connecting...</span>
+    </div>
+  </div>
+
+  <div class="main-layout">
+    <div class="column column-left">
+      <div class="column-header">Teams</div>
+      <div class="column-content" id="teamsColumn"></div>
+    </div>
+
+    <div class="column column-middle">
+      <div class="column-header" id="membersHeader">Select a team</div>
+      <div class="column-content" id="membersColumn"></div>
+    </div>
+
+    <div class="column column-right">
+      <div class="column-content" id="detailColumn"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let ws = null;
+let connected = false;
+let activeTeams = [];
+let archivedTeams = [];
+let selectedTeam = null;
+let selectedMember = null;
+let collapsedSections = new Set();
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+  connectWebSocket();
+});
+
+// WebSocket connection
+function connectWebSocket() {
+  ws = new WebSocket('ws://localhost:3000');
+
+  ws.onopen = () => {
+    connected = true;
+    updateConnectionStatus();
+  };
+
+  ws.onmessage = (event) => {
+    try {
+      const msg = JSON.parse(event.data);
+
+      if (msg.type === 'init' || msg.type === 'state:update') {
+        const data = msg.data || msg.state || msg;
+        activeTeams = data.teams || [];
+        archivedTeams = data.history || [];
+        renderTeams();
+
+        // Refresh current view if team is selected
+        if (selectedTeam) {
+          const team = findTeam(selectedTeam);
+          if (team) {
+            renderMembers(team);
+            renderDetail(team);
+          }
+        }
+      }
+    } catch (err) {
+      console.error('Failed to parse message:', err);
+    }
+  };
+
+  ws.onclose = () => {
+    connected = false;
+    updateConnectionStatus();
+    setTimeout(connectWebSocket, 2000);
+  };
+
+  ws.onerror = () => {
+    ws.close();
+  };
+}
+
+// Update connection status
+function updateConnectionStatus() {
+  const dot = document.getElementById('statusDot');
+  const text = document.getElementById('statusText');
+
+  if (connected) {
+    dot.classList.add('connected');
+    text.textContent = 'Connected';
+  } else {
+    dot.classList.remove('connected');
+    text.textContent = 'Disconnected';
+  }
+}
+
+// Find team by name
+function findTeam(teamName) {
+  return activeTeams.find(t => t.name === teamName) ||
+         archivedTeams.find(t => (t.teamName || t.name) === teamName);
+}
+
+// Render teams column
+function renderTeams() {
+  const container = document.getElementById('teamsColumn');
+
+  let html = '';
+
+  // Active teams section
+  const activeCollapsed = collapsedSections.has('active');
+  html += `
+    <div class="section-header ${activeCollapsed ? 'collapsed' : ''}" onclick="toggleSection('active')">
+      <span>Active</span>
+      <span class="arrow">▼</span>
+    </div>
+  `;
+
+  if (!activeCollapsed) {
+    if (activeTeams.length === 0) {
+      html += '<div style="padding: 16px; color: var(--text-muted); font-size: 12px;">No active teams</div>';
+    } else {
+      activeTeams.forEach(team => {
+        const isSelected = selectedTeam === team.name;
+        const memberCount = (team.members || []).length;
+        html += `
+          <div class="team-item ${isSelected ? 'selected' : ''}" onclick="selectTeam('${escapeAttr(team.name)}', false)">
+            <div class="team-dot active"></div>
+            <div class="team-info">
+              <div class="team-name">${escapeHtml(team.name)}</div>
+              <div class="team-badge">${memberCount} member${memberCount !== 1 ? 's' : ''}</div>
+            </div>
+          </div>
+        `;
+      });
+    }
+  }
+
+  // Archived teams section
+  const archivedCollapsed = collapsedSections.has('archived');
+  html += `
+    <div class="section-header ${archivedCollapsed ? 'collapsed' : ''}" onclick="toggleSection('archived')">
+      <span>Archived</span>
+      <span class="arrow">▼</span>
+    </div>
+  `;
+
+  if (!archivedCollapsed) {
+    if (archivedTeams.length === 0) {
+      html += '<div style="padding: 16px; color: var(--text-muted); font-size: 12px;">No archived teams</div>';
+    } else {
+      archivedTeams.forEach(team => {
+        const teamName = team.teamName || team.name || '';
+        const isSelected = selectedTeam === teamName;
+        const memberCount = team.memberCount || 0;
+        html += `
+          <div class="team-item ${isSelected ? 'selected' : ''}" onclick="selectTeam('${escapeAttr(teamName)}', true)">
+            <div class="team-dot archived"></div>
+            <div class="team-info">
+              <div class="team-name">${escapeHtml(teamName)}</div>
+              <div class="team-badge">${memberCount} member${memberCount !== 1 ? 's' : ''}</div>
+            </div>
+          </div>
+        `;
+      });
+    }
+  }
+
+  container.innerHTML = html;
+}
+
+// Toggle section collapse
+function toggleSection(section) {
+  if (collapsedSections.has(section)) {
+    collapsedSections.delete(section);
+  } else {
+    collapsedSections.add(section);
+  }
+  renderTeams();
+}
+
+// Select team
+async function selectTeam(teamName, isArchived) {
+  selectedTeam = teamName;
+  selectedMember = null;
+
+  let team = findTeam(teamName);
+
+  // If archived and not fully loaded, fetch details
+  if (isArchived && team && !team.members) {
+    const teamId = team.id || teamName;
+    try {
+      const response = await fetch(`/api/history/${encodeURIComponent(teamId)}`);
+      const data = await response.json();
+
+      // Merge fetched data into team
+      team = {
+        ...team,
+        members: data.config?.members || [],
+        tasks: data.tasks || [],
+        messages: data.messages || []
+      };
+
+      // Update archivedTeams array
+      const index = archivedTeams.findIndex(t => (t.teamName || t.name) === teamName);
+      if (index !== -1) {
+        archivedTeams[index] = team;
+      }
+    } catch (err) {
+      console.error('Failed to load archived team:', err);
+    }
+  }
+
+  renderTeams();
+  renderMembers(team);
+  renderDetail(team);
+}
+
+// Render members column
+function renderMembers(team) {
+  const header = document.getElementById('membersHeader');
+  const container = document.getElementById('membersColumn');
+
+  if (!team) {
+    header.textContent = 'Select a team';
+    container.innerHTML = '';
+    return;
+  }
+
+  header.textContent = team.name || team.teamName || 'Team';
+
+  const members = team.members || [];
+  const messages = team.messages || [];
+
+  let html = '';
+
+  // "All" option
+  const allSelected = selectedMember === null;
+  html += `
+    <div class="member-item ${allSelected ? 'selected' : ''}" onclick="selectMember(null)">
+      <div class="member-header">
+        <div class="member-avatar color-0">ALL</div>
+        <div class="member-details">
+          <div class="member-name">All Members</div>
+          <div class="member-role">View all data</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+    // Individual members
+  members.forEach((member, index) => {
+    const name = member.name || member.agentId || 'Unknown';
+    const agentType = member.agentType || 'agent';
+    const model = member.model || '';
+    const isSelected = selectedMember === name;
+
+    // Find latest message for this member
+    const latestMsg = messages
+      .filter(m => m.sender === name || m.recipient === name)
+      .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
+
+    const preview = latestMsg ? truncate(latestMsg.content || '', 40) : 'No messages';
+
+    html += `
+      <div class="member-item ${isSelected ? 'selected' : ''}" onclick="selectMember('${escapeAttr(name)}')">
+        <div class="member-header">
+          <div class="member-avatar color-${index % 10}">${getInitials(name)}</div>
+          <div class="member-details">
+            <div class="member-name">${escapeHtml(name)}</div>
+            <div class="member-role">${escapeHtml(agentType)}${model ? ' • ' + model : ''}</div>
+          </div>
+        </div>
+        <div class="member-preview">${escapeHtml(preview)}</div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+}
+
+// Select member
+function selectMember(memberName) {
+  selectedMember = memberName;
+  const team = findTeam(selectedTeam);
+  renderMembers(team);
+  renderDetail(team);
+}
+
+// Render detail column
+function renderDetail(team) {
+  const container = document.getElementById('detailColumn');
+
+  if (!team) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">👈</div>
+        <div class="empty-title">Select a team</div>
+        <div>Choose a team from the left to view details</div>
+      </div>
+    `;
+    return;
+  }
+
+  const tasks = team.tasks || [];
+  const messages = team.messages || [];
+
+  let html = '';
+
+  // Tasks section (only show when "All" is selected)
+  if (selectedMember === null && tasks.length > 0) {
+    html += '<div class="detail-section">';
+    html += '<div class="detail-section-title">Tasks</div>';
+    html += '<div class="task-list">';
+    tasks.forEach(task => {
+      html += renderTask(task);
+    });
+    html += '</div></div>';
+  }
+
+    // Messages section
+  let filteredMessages = messages;
+  if (selectedMember !== null) {
+    filteredMessages = messages.filter(m =>
+      m.sender === selectedMember || m.recipient === selectedMember
+    );
+  }
+
+  if (filteredMessages.length > 0) {
+    html += '<div class="detail-section">';
+    html += `<div class="detail-section-title">Messages${selectedMember ? ' (' + selectedMember + ')' : ''}</div>`;
+    html += '<div class="message-list">';
+    filteredMessages.forEach(msg => {
+      html += renderMessage(msg);
+    });
+    html += '</div></div>';
+  } else if (selectedMember !== null) {
+    html += `
+      <div class="empty-state">
+        <div class="empty-icon">💬</div>
+        <div class="empty-title">No messages</div>
+        <div>${escapeHtml(selectedMember)} has no messages yet</div>
+      </div>
+    `;
+  }
+
+  if (html === '') {
+    html = `
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <div class="empty-title">No data</div>
+        <div>This team has no tasks or messages</div>
+      </div>
+    `;
+  }
+
+  container.innerHTML = html;
+}
+
+// Render a task
+function renderTask(task) {
+  const status = task.status || 'pending';
+  const subject = task.subject || 'Untitled Task';
+  const owner = task.owner || 'Unassigned';
+  const id = task.id || '';
+
+  let statusIcon = '○';
+  if (status === 'in_progress') statusIcon = '●';
+  if (status === 'completed') statusIcon = '✓';
+
+  return `
+    <div class="task-item ${status}">
+      <div class="task-header">
+        <span class="task-status-icon ${status}">${statusIcon}</span>
+        <span class="task-subject">${escapeHtml(subject)}</span>
+        <span class="task-owner">${escapeHtml(owner)}</span>
+      </div>
+      ${id ? `<div style="font-size: 11px; color: var(--text-muted);">#${escapeHtml(id)}</div>` : ''}
+    </div>
+  `;
+}
+
+// Render a message
+function renderMessage(msg) {
+  const sender = msg.sender || 'Unknown';
+  const recipient = msg.recipient || 'Unknown';
+  const content = msg.content || '';
+  const type = msg.type || 'text';
+  const timestamp = msg.timestamp || '';
+  const raw = msg.raw || '';
+
+  // Handle idle_notification specially
+  if (type === 'idle_notification') {
+    return `
+      <div class="message-item idle">
+        ${escapeHtml(sender)} went idle
+      </div>
+    `;
+  }
+
+  // System messages (shutdown, etc.)
+  const isSystem = type === 'shutdown_request' || type === 'shutdown_approved' || type === 'task_assignment' || type === 'task_completed';
+
+  return `
+    <div class="message-item ${isSystem ? 'system' : ''}" title="${escapeAttr(raw)}">
+      <div class="message-header">
+        <span class="message-sender">${escapeHtml(sender)}</span>
+        <span class="message-arrow">→</span>
+        <span class="message-recipient">${escapeHtml(recipient)}</span>
+        ${type !== 'text' ? `<span class="message-type">${escapeHtml(type)}</span>` : ''}
+        <span class="message-time">${formatTime(timestamp)}</span>
+      </div>
+      <div class="message-content">${escapeHtml(content)}</div>
+    </div>
+  `;
+}
+
+// Utility functions
+function getInitials(name) {
+  if (!name) return '?';
+  return name.split(/[-_\s]/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function escapeAttr(text) {
+  if (!text) return '';
+  return text.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function truncate(text, maxLen) {
+  if (!text || text.length <= maxLen) return text;
+  return text.substring(0, maxLen) + '...';
+}
+
+function formatTime(timestamp) {
+  if (!timestamp) return '';
+  const date = new Date(timestamp);
+  const now = new Date();
+  const diff = now - date;
+
+  if (diff < 60000) return 'Just now';
+  if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+  if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
+
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+</script>
+</body>
+</html>

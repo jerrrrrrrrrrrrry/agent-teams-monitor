@@ -1,0 +1,10 @@
+{
+  "id": "1",
+  "subject": "实现历史 team 备份功能",
+  "description": "设计并实现 TeamDelete 前自动备份团队信息的机制。需要修改 Monitor 服务，在每次 TeamDelete 调用前（或通过Monitor自身提供备份功能），将团队信息备份到历史目录",
+  "activeForm": "设计备份机制",
+  "status": "in_progress",
+  "blocks": [],
+  "blockedBy": [],
+  "owner": "worker-1"
+}

@@ -1,0 +1,15 @@
+[
+  {
+    "from": "team-lead",
+    "text": "You are worker-1 on team \"monitor-upgrade\". Your job: Execute Task #1 - 实现历史 team 备份功能\n\nIMPORTANT: First claim your task by updating task #1 status to in_progress with owner 'worker-1'.\n\n## 任务背景\n\n当前 Monitor 服务路径：`/mnt/f/claude/agent-teams-monitor/`\n\n当前架构：\n- server.js 实时监控 ~/.claude/teams/ 和 ~/.claude/tasks/\n- 通过 WebSocket 推送实时更新\n\n## 任务目标\n\n设计并实现历史 team 备份功能：\n\n1. **备份存储位置**：\n   - 在 Monitor 项目目录下创建 `history/` 目录存储历史团队\n   - 每个历史团队一个子目录：`history/{team-name}-{timestamp}/`\n   \n2. **备份内容**：\n   - 团队 config.json\n   - 所有任务文件 (tasks/)\n   - 所有消息 (inboxes/)\n   - 备份时间戳\n\n3. **备份触发方式**（选择一种实现）：\n   - 方案A：Monitor 提供 API 接口，手动触发备份\n   - 方案B：Monitor 监听 teams 目录变化，自动检测团队删除并备份\n   - 方案C：在 Monitor 的 API 中返回历史团队列表\n\n4. **API 扩展**：\n   - GET /api/history - 返回历史团队列表\n   - GET /api/history/:teamName - 获取某个历史团队的详细信息\n   - POST /api/backup/:teamName - 手动触发备份\n\n请实现这个功能，完成后发送消息报告给 team-lead。",
+    "timestamp": "2026-02-15T06:24:39.169Z",
+    "read": true
+  },
+  {
+    "from": "worker-1",
+    "text": "{\"type\":\"task_assignment\",\"taskId\":\"1\",\"subject\":\"实现历史 team 备份功能\",\"description\":\"设计并实现 TeamDelete 前自动备份团队信息的机制。需要修改 Monitor 服务，在每次 TeamDelete 调用前（或通过Monitor自身提供备份功能），将团队信息备份到历史目录\",\"assignedBy\":\"worker-1\",\"timestamp\":\"2026-02-15T06:25:10.766Z\"}",
+    "timestamp": "2026-02-15T06:25:10.766Z",
+    "color": "blue",
+    "read": true
+  }
+]

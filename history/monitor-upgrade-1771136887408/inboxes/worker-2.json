@@ -1,0 +1,15 @@
+[
+  {
+    "from": "team-lead",
+    "text": "You are worker-2 on team \"monitor-upgrade\". Your job: Execute Task #2 - 调研现代 Dashboard UI 方案\n\nIMPORTANT: First claim your task by updating task #2 status to in_progress with owner 'worker-2'.\n\n## 任务背景\n\n用户希望改进 Monitor 的 UI，当前是简单的卡片式布局，用户提供了图片参考（但图片无法正常显示）。\n\n## 任务目标\n\n1. 搜索类似的多 agent 管理界面案例：\n   - 搜索 \"Linear dashboard UI\"\n   - 搜索 \"Notion task management UI\"\n   - 搜索 \"Trello kanban UI\"\n   - 搜索 \"Claude Code extensions UI\"\n\n2. 调研以下 UI 模式：\n   - 列表视图 vs 看板视图\n   - 时间线/日志展示\n   - 状态指示器（进行中、已完成、阻塞）\n   - 成员头像/状态\n   - 实时更新动画\n\n3. 总结建议的 UI 改进方向：\n   - 推荐的配色方案\n   - 推荐的布局方式\n   - 推荐的组件\n\n请完成调研，发送消息报告给 team-lead。",
+    "timestamp": "2026-02-15T06:24:49.068Z",
+    "read": true
+  },
+  {
+    "from": "worker-2",
+    "text": "{\"type\":\"task_assignment\",\"taskId\":\"2\",\"subject\":\"调研现代 Dashboard UI 方案\",\"description\":\"调研类似的多 agent 管理界面（如线性、Notion、Trello 等），了解现代 Dashboard 的 UI 风格和组件，为 Monitor 改进提供参考\",\"assignedBy\":\"worker-2\",\"timestamp\":\"2026-02-15T06:24:58.310Z\"}",
+    "timestamp": "2026-02-15T06:24:58.310Z",
+    "color": "green",
+    "read": true
+  }
+]

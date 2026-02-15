@@ -1,0 +1,10 @@
+{
+  "id": "3",
+  "subject": "改进 Monitor 前端界面",
+  "description": "根据调研结果，改进 Monitor 的前端界面。参考图片显示的是一个类似 List 视图的界面，每行显示一个任务/团队信息，包含时间、状态等",
+  "activeForm": "改进前端界面",
+  "owner": "worker-3",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}
